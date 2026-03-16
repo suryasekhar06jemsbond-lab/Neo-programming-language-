@@ -1,0 +1,29 @@
+// ──────────────────────────────────────────────────────────────
+//  NEO Vector Operations Demo
+//  Demonstrates vector fields with explicit bit-widths.
+// ──────────────────────────────────────────────────────────────
+
+// Schema with vector field (f32 array)
+STATIC Node Embeddings {
+    ID: u64,
+    Label: str,
+    Dim: u32
+};
+
+// Insert embedding records
+INSERT INTO Embeddings VALUES (1, "cat", 512);
+INSERT INTO Embeddings VALUES (2, "dog", 512);
+INSERT INTO Embeddings VALUES (3, "car", 256);
+INSERT INTO Embeddings VALUES (4, "tree", 512);
+
+// Filter by dimension
+Embeddings -> SIFT Dim == 512 -> GET Label;
+
+// Statistics on dimensions
+Embeddings -> TENSOR Dim;
+
+// Normalize dimensions
+Embeddings -> NORMALIZE -> GET Label, Dim;
+
+// Cleanup
+DROP Node Embeddings;

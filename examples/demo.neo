@@ -1,0 +1,76 @@
+// ──────────────────────────────────────────────────────────────
+//  NEO Database Engine — Demo Script
+//  This file demonstrates the core features of the NEO language.
+// ──────────────────────────────────────────────────────────────
+
+// 1. Define schemas with STATIC (comptime validation)
+STATIC Node Users {
+    ID: u64,
+    Name: str,
+    Age: u32,
+    Score: f64,
+    Active: bool
+};
+
+STATIC Node Products {
+    ID: u64,
+    Name: str,
+    Price: f64,
+    Stock: u32
+};
+
+// 2. Insert data
+INSERT INTO Users VALUES (1, "Alice", 28, 92.5, true);
+INSERT INTO Users VALUES (2, "Bob", 35, 78.3, true);
+INSERT INTO Users VALUES (3, "Charlie", 19, 95.1, false);
+INSERT INTO Users VALUES (4, "Diana", 42, 88.7, true);
+INSERT INTO Users VALUES (5, "Eve", 23, 67.2, true);
+
+INSERT INTO Products VALUES (1, "Widget", 9.99, 100);
+INSERT INTO Products VALUES (2, "Gadget", 24.99, 50);
+INSERT INTO Products VALUES (3, "Doohickey", 4.99, 200);
+
+// 3. Query — GET all users
+GET * FROM Users;
+
+// 4. Pipeline — SIFT (filter) users over age 20
+Users -> SIFT Age > 20 -> GET Name, Age, Score;
+
+// 5. Pipeline with TENSOR (statistics)
+Users -> TENSOR Score;
+
+// 6. Pipeline with NORMALIZE
+Users -> SIFT Active == true -> NORMALIZE -> GET Name, Score;
+
+// 7. Full pipeline: filter → stats → normalize
+Users -> SIFT Age > 20 -> TENSOR Age;
+
+// 8. Show all defined nodes
+SHOW NODES;
+
+// 9. Describe a node
+DESCRIBE Users;
+
+// 10. Using arena allocator for memory control
+USING ARENA(1024) GET * FROM Products;
+
+// 11. Update a row
+UPDATE Users SET Score = 99.9 WHERE Name == "Alice";
+
+// 12. Verify the update
+GET Name, Score FROM Users;
+
+// 13. Delete a row
+DELETE FROM Users WHERE Name == "Charlie";
+
+// 14. Verify the delete
+GET * FROM Users;
+
+// 15. AUDIT — memory access heat-map
+AUDIT GET * FROM Users;
+
+// 16. Drop a node
+DROP Node Products;
+
+// 17. Verify drop
+SHOW NODES;

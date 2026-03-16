@@ -1,0 +1,32 @@
+// ──────────────────────────────────────────────────────────────
+//  NEO Security Features Demo
+//  Demonstrates AUDIT and FUZZ capabilities.
+// ──────────────────────────────────────────────────────────────
+
+// Define a test schema
+STATIC Node SecureData {
+    ID: u64,
+    Username: str,
+    AccessLevel: u32,
+    Verified: bool
+};
+
+// Insert test data
+INSERT INTO SecureData VALUES (1, "admin", 10, true);
+INSERT INTO SecureData VALUES (2, "user1", 1, true);
+INSERT INTO SecureData VALUES (3, "user2", 2, false);
+INSERT INTO SecureData VALUES (4, "guest", 0, false);
+
+// AUDIT — shows memory access heat-map for the query
+// This reveals which memory regions are accessed during execution
+AUDIT GET * FROM SecureData;
+
+// AUDIT a filtered query
+AUDIT SecureData -> SIFT AccessLevel > 1 -> GET Username;
+
+// FUZZ — automatically generate edge-case inputs
+// STRENGTH 1 = 1000 test cases
+FUZZ INSERT INTO SecureData VALUES (0, "", 0, false) STRENGTH 1;
+
+// Cleanup
+DROP Node SecureData;
